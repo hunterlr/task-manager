@@ -1,0 +1,18 @@
+{extend name="index_layout"/}
+{block name="main"}
+<div class="layui-card">
+    <div class="layui-card-header">任务进度</div>
+    <div class="layui-card-body">
+        <table class="layui-hide" id="currentTable" lay-filter="currentTable" 
+            data-auth-review="{:$auth->check('task.dsp.dsptaskpro/review')}"
+        ></table>
+        <script type="text/javascript">
+            window.DSP_STATUS_LIST = {$statusList|json_encode|raw};
+            window.DSP_LEADERS = {:json_encode($leaders)};
+            window.USER_IS_LEADER = {$isLeader?1:0};
+            window.HAS_REVIEW_AUTH = {:$auth->check('task.dsp.dsptaskpro/review')?1:0};
+        </script>
+    </div>
+</div>
+
+{/block}

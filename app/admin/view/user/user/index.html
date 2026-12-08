@@ -1,0 +1,19 @@
+{extend name="index_layout"/}
+{block name="main"}
+<div class="layui-card">
+    <div class="layui-card-header">会员列表</div>
+    <div class="layui-card-body">
+        <table class="layui-hide" id="currentTable" lay-filter="currentTable" 
+            data-auth-add="{:$auth->check('user.user/add')}"
+            data-auth-import="{:$auth->check('user.user/import')}"
+            data-auth-edit="{:$auth->check('user.user/edit')}"
+            data-auth-delete="{:$auth->check('user.user/del')}"
+            data-auth-multi="{:$auth->check('user.user/multi')}"
+        ></table>
+        <script type="text/javascript">
+            window.USER_IS_LEADER = {$isLeader?1:0};
+            window.USER_LEADERS = {:json_encode($leaders)};
+        </script>
+    </div>
+</div>
+{/block}

@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>任务详情</title>
+    <link href="__CDN__/assets/css/frontend.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: #f5f5f5;
+            padding-bottom: 60px;
+        }
+        
+        .h5-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        
+        .h5-header h1 {
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .h5-content {
+            padding-top: 80px;
+            padding-bottom: 60px;
+            max-width: 750px;
+            margin: 0 auto;
+            padding-left: 15px;
+            padding-right: 15px;
+        }
+        
+        .task-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        
+        .task-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 12px;
+            line-height: 1.5;
+        }
+        
+        .task-info {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+        
+        .task-info span {
+            display: inline-block;
+            margin-right: 15px;
+            padding: 4px 8px;
+            background: #f5f5f5;
+            border-radius: 4px;
+        }
+        
+        .task-description {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        
+        .task-description h4 {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .task-description p {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.6;
+        }
+        
+        .task-upload {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        
+        .task-upload h4 {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        
+        .upload-area {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .upload-area input[type="file"] {
+            display: none;
+        }
+        
+        .file-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 15px;
+            background: #f5f5f5;
+            border: 1px dashed #ccc;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .file-label:hover {
+            background: #e8e8e8;
+            border-color: #999;
+        }
+        
+        .file-text {
+            font-size: 14px;
+            color: #333;
+        }
+        
+        .upload-area button {
+            flex: 0 0 auto;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-default {
+            background: #f5f5f5;
+            color: #666;
+        }
+        
+        .btn:active {
+            transform: scale(0.98);
+        }
+        
+        .uploaded-images {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .image-item {
+            position: relative;
+            width: 100px;
+            height: 100px;
+        }
+        
+        .image-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        
+        .image-item .delete-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 24px;
+            height: 24px;
+            background: rgba(255, 0, 0, 0.8);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            font-size: 16px;
+            line-height: 24px;
+            text-align: center;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .image-item:hover .delete-btn {
+            opacity: 1;
+        }
+        
+        .image-item .delete-btn:hover {
+            background: rgba(255, 0, 0, 1);
+        }
+        
+        .image-status {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 4px;
+            text-align: center;
+            font-size: 12px;
+            border-bottom-left-radius: 8px;
+            border-bottom-right-radius: 8px;
+        }
+        
+        .upload-count {
+            font-size: 13px;
+            color: #666;
+            text-align: center;
+        }
+        
+        .upload-file-list {
+            margin-bottom: 15px;
+        }
+        
+        .upload-file-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            background: #f5f5f5;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .upload-file-name {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        
+        .upload-file-size {
+            color: #999;
+            font-size: 12px;
+        }
+        
+        .upload-file-remove {
+            color: #f56c6c;
+            cursor: pointer;
+            padding: 4px;
+            min-width: 24px;
+            text-align: center;
+        }
+        
+        .upload-file-remove:hover {
+            color: #ff4d4d;
+        }
+        
+        .image-lightbox {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        
+        .image-lightbox.show {
+            display: flex;
+        }
+        
+        .image-lightbox img {
+            max-width: 100%;
+            max-height: 80vh;
+            border-radius: 8px;
+        }
+        
+        .image-lightbox-close {
+            margin-top: 20px;
+            padding: 10px 30px;
+            background: #fff;
+            color: #333;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        
+        .image-lightbox-close:hover {
+            background: #f5f5f5;
+        }
+        
+        .task-actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        
+        .status-0 { background: #f5f5f5; color: #999; }
+        .status-1 { background: #fff3cd; color: #856404; }
+        .status-2 { background: #d1ecf1; color: #0c5460; }
+        .status-3 { background: #d4edda; color: #155724; }
+        .status-4 { background: #cce5ff; color: #004085; }
+        
+        .back-btn {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            padding: 6px 12px;
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s ease;
+        }
+        
+        .back-btn:hover {
+            background: rgba(255, 255, 255, 0.25);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+        .task-qrcode {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        
+        .task-qrcode h4 {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .qrcode-image {
+            display: block;
+            margin: 0 auto;
+            max-width: 200px;
+            max-height: 200px;
+            border-radius: 8px;
+        }
+        
+    </style>
+</head>
+<body>
+    
+    
+    <div class="h5-header">
+        <button class="back-btn" onclick="window.location.href='{:url(\"/")}'">
+        <span>←</span>
+        <span>返回</span>
+    </button>
+        <h1>任务详情</h1>
+    </div>
+    
+    <div class="h5-content">
+        <div class="task-card">
+            <div class="task-title">{$row.title}</div>
+            <div class="task-info">
+                <span>上传{$row.upload_count}张图片</span>
+                <span>领取时间：{:date('Y-m-d H:i', $row.create_time)}</span>
+                <span class="task-status status-{$row.status}">{$row.status_text}</span>
+            </div>
+        </div>
+        
+        <div class="task-description">
+            <h4>任务说明</h4>
+            <p>{$row.description}</p>
+        </div>
+        
+        {if condition="$row.pic"}
+        <div class="task-qrcode">
+            <h4>二维码</h4>
+            <img src="{$row.pic}" alt="二维码" class="qrcode-image" onclick="viewImage('{$row.pic}')" style="cursor: pointer;">
+        </div>
+        {/if}
+        
+        <div class="task-upload">
+            <h4>上传截图</h4>
+            {if condition="$row.status eq 1"}
+            <div class="upload-area" id="uploadArea">
+                <label class="file-label">
+                    <input type="file" id="fileInput" multiple accept="image/*">
+                    <span class="file-text">选择图片</span>
+                </label>
+                <button class="btn btn-primary" onclick="uploadFiles()">上传</button>
+            </div>
+            <div class="upload-file-list" id="uploadFileList"></div>
+            {/if}
+            <div class="uploaded-images" id="uploadedImages">
+                
+            </div>
+            <div class="upload-count">
+                已上传：{$row.content|count=0} / {$row.upload_count}
+            </div>
+        </div>
+        
+        <div class="task-actions">
+            {if condition="$row.status eq 1"}
+            <button class="btn btn-primary" onclick="submitTask()">提交任务</button>
+            {/if}
+        </div>
+    </div>
+    
+    <script src="__CDN__/assets/libs/jquery/jquery.min.js"></script>
+    <script src="__CDN__/assets/libs/layui/layui.js"></script>
+    <div class="image-lightbox" id="imageLightbox" onclick="closeLightbox()">
+        <img src="" alt="大图">
+    </div>
+    <script>
+        window.taskId = {$row.id|default=0};
+        layui.use(['layer'], function() {
+            var layer = layui.layer;
+            var fileInput = document.getElementById('fileInput');
+            var uploadedImages = document.getElementById('uploadedImages');
+            var uploadFileList = document.getElementById('uploadFileList');
+            var uploadArea = document.getElementById('uploadArea');
+            var files = [];
+            var taskId = window.taskId;
+            var uploadedImagesList = [];
+            var maxUploadCount = {$row.upload_count};
+            var originalImageCount = {$row.content|count=0};
+            var taskStatus = {$row.status};
+            
+            var initialImages = {$contentJson|default='[]'|raw};
+            if (initialImages && initialImages.length > 0) {
+                for (var i = 0; i < initialImages.length; i++) {
+                    uploadedImagesList.push({
+                        url: initialImages[i].url,
+                        status: initialImages[i].status
+                    });
+                }
+            }
+            
+ 
+            
+            if (fileInput) {
+                fileInput.addEventListener('change', function(e) {
+                    files = Array.from(e.target.files);
+                    renderFileList();
+                    updateFileLabel();
+                });
+                updateFileLabel();
+            }
+            
+            function updateFileLabel() {
+                var fileText = document.querySelector('.file-text');
+                if (fileText) {
+                    if (files.length === 0) {
+                        fileText.textContent = '选择图片';
+                    } else if (files.length === 1) {
+                        fileText.textContent = files[0].name;
+                    } else {
+                        fileText.textContent = files.length + ' 张图片';
+                    }
+                }
+            }
+            
+            function renderFileList() {
+                uploadFileList.innerHTML = '';
+                for (var i = 0; i < files.length; i++) {
+                    var file = files[i];
+                    var fileSize = (file.size / 1024).toFixed(2) + 'KB';
+                    var html = '<div class="upload-file-item">' +
+                        '<span class="upload-file-name">' + file.name + '</span>' +
+                        '<span class="upload-file-size">' + fileSize + '</span>' +
+                        '<span class="upload-file-remove" onclick="removeFile(' + i + ')">×</span>' +
+                        '</div>';
+                    uploadFileList.innerHTML += html;
+                }
+            }
+            
+            window.removeFile = function(index) {
+                console.log('删除前 files.length:', files.length);
+                files.splice(index, 1);
+                console.log('删除后 files.length:', files.length);
+                renderFileList();
+                updateFileLabel();
+            }
+            
+            function compressImage(file, maxSizeKB) {
+                return new Promise(function(resolve, reject) {
+                    var reader = new FileReader();
+                    reader.onload = function(event) {
+                        var img = new Image();
+                        img.onload = function() {
+                            var canvas = document.createElement('canvas');
+                            var ctx = canvas.getContext('2d');
+                            
+                            var width = img.width;
+                            var height = img.height;
+                            
+                            var quality = 0.9;
+                            var compressedDataUrl;
+                            
+                            while (quality > 0.1) {
+                                canvas.width = width;
+                                canvas.height = height;
+                                ctx.drawImage(img, 0, 0, width, height);
+                                compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
+                                
+                                var compressedSizeKB = compressedDataUrl.length * 3 / 4 / 1024;
+                                
+                                if (compressedSizeKB <= maxSizeKB) {
+                                    break;
+                                }
+                                
+                                quality -= 0.1;
+                            }
+                            
+                            var byteString = atob(compressedDataUrl.split(',')[1]);
+                            var mimeString = compressedDataUrl.split(',')[0].split(':')[1].split(';')[0];
+                            var ab = new ArrayBuffer(byteString.length);
+                            var ia = new Uint8Array(ab);
+                            
+                            for (var i = 0; i < byteString.length; i++) {
+                                ia[i] = byteString.charCodeAt(i);
+                            }
+                            
+                            var compressedFile = new File([ab], file.name, { type: mimeString });
+                            resolve(compressedFile);
+                        };
+                        img.onerror = reject;
+                        img.src = event.target.result;
+                    };
+                    reader.onerror = reject;
+                    reader.readAsDataURL(file);
+                });
+            }
+            
+            function renderImages() {
+                uploadedImages.innerHTML = '';
+                for (var i = 0; i < uploadedImagesList.length; i++) {
+                    var imgData = uploadedImagesList[i];
+                    var statusText = '未审核';
+                    if (imgData.status == 1) statusText = '通过';
+                    if (imgData.status == 2) statusText = '不通过';
+                    
+                    var html = '<div class="image-item">' +
+                          '<img src="' + imgData.url + '" alt="截图" onclick="viewImage(this.src)">';
+                      {if condition="$row.status eq 1"}
+                      html += '<button class="delete-btn" onclick="deleteImage(this, ' + i + ')">×</button>';
+                      {/if}
+                      html += '<div class="image-status">' + statusText + '</div>' +
+                          '</div>';
+                      uploadedImages.innerHTML += html;
+                }
+                
+                var countDiv = document.querySelector('.upload-count');
+                if (countDiv) {
+                    countDiv.textContent = '已上传：' + uploadedImagesList.length + ' / ' + maxUploadCount;
+                }
+            }
+            
+            window.uploadFiles = async function() {
+                if (files.length === 0) {
+                    layer.msg('请选择文件', {icon: 2});
+                    return;
+                }
+                
+                if (uploadedImagesList.length + files.length > maxUploadCount) {
+                      layer.msg('上传文件数量超过限制', {icon: 2});
+                      return;
+                  }
+                
+                var compressedFiles = [];
+                var maxSizeKB = 300;
+                
+                for (var i = 0; i < files.length; i++) {
+                    try {
+                        var compressedFile = await compressImage(files[i], maxSizeKB);
+                        compressedFiles.push(compressedFile);
+                    } catch (e) {
+                        console.error('压缩失败:', e);
+                        compressedFiles.push(files[i]);
+                    }
+                }
+                
+                var formData = new FormData();
+                formData.append('task_id', taskId);
+                for (var i = 0; i < compressedFiles.length; i++) {
+                    formData.append('file[]', compressedFiles[i]);
+                }
+                
+                layer.load(2);
+                $.ajax({
+                    url: '{:url("index/upload")}',
+                    type: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    dataType: 'json',
+                    success: function(res) {
+                        layer.closeAll();
+                        if (res.code === 1) {
+                            if (res.images && res.images.length > 0) {
+                                for (var i = 0; i < res.images.length; i++) {
+                                    uploadedImagesList.push({
+                                        url: res.images[i].url,
+                                        status: 0
+                                    });
+                                }
+                            }
+                            layer.msg('上传成功', {icon: 1, time: 1000});
+                            renderImages();
+                            files = [];
+                            renderFileList();
+                            fileInput.value = '';
+                        } else {
+                            layer.msg(res.msg, {icon: 2});
+                        }
+                    },
+                    error: function() {
+                        layer.closeAll();
+                        layer.msg('上传失败，请重试', {icon: 2});
+                    }
+                });
+            };
+            
+            window.submitTask = function() {
+                if (uploadedImagesList.length < maxUploadCount) {
+                    layer.msg('请先上传所有图片', {icon: 2});
+                    return;
+                }
+                
+                layer.confirm('确定要提交任务吗？提交后无法修改', {
+                    icon: 3,
+                    title: '提示',
+                    btn: ['确定', '取消']
+                }, function(index) {
+                    $.ajax({
+                        url: '{:url("index/submit")}',
+                        type: 'POST',
+                        data: {
+                            task_id: taskId,
+                            content: JSON.stringify(uploadedImagesList)
+                        },
+                        dataType: 'json',
+                        success: function(res) {
+                            layer.close(index);
+                            if (res.code === 1) {
+                                layer.msg(res.msg, {icon: 1, time: 1000}, function() {
+                                    location.reload();
+                                });
+                            } else {
+                                layer.msg(res.msg, {icon: 2});
+                            }
+                        },
+                        error: function() {
+                            layer.close(index);
+                            layer.msg('提交失败，请重试', {icon: 2});
+                        }
+                    });
+                });
+            };
+            
+            window.viewImage = function(src) {
+                var lightbox = document.getElementById('imageLightbox');
+                var img = lightbox.querySelector('img');
+                img.src = src;
+                lightbox.classList.add('show');
+            };
+            
+            window.closeLightbox = function() {
+                var lightbox = document.getElementById('imageLightbox');
+                lightbox.classList.remove('show');
+                setTimeout(function() {
+                    lightbox.querySelector('img').src = '';
+                }, 300);
+            };
+            
+            window.deleteImage = function(btn, index) {
+                var imgData = uploadedImagesList[index];
+                layer.confirm('确定要删除这张图片吗？', {
+                    icon: 3,
+                    title: '提示',
+                    btn: ['确定', '取消']
+                }, function(confirmIndex) {
+                    $.ajax({
+                        url: '{:url("index/deleteImage")}',
+                        type: 'POST',
+                        data: {task_id: taskId, url: imgData.url},
+                        dataType: 'json',
+                        success: function(res) {
+                            layer.close(confirmIndex);
+                            if (res.code === 1) {
+                                uploadedImagesList.splice(index, 1);
+                                renderImages();
+                                layer.msg('删除成功', {icon: 1, time: 1000});
+                            } else {
+                                layer.msg(res.msg, {icon: 2});
+                            }
+                        },
+                        error: function() {
+                            layer.close(confirmIndex);
+                            layer.msg('删除失败，请重试', {icon: 2});
+                        }
+                    });
+                });
+            };
+            
+            renderImages();
+        });
+    </script>
+</body>
+</html>

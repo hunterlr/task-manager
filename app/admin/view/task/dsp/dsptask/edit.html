@@ -1,0 +1,48 @@
+{extend name="index_layout"/}
+{block name="main"}
+<form class="layui-form" method="post">
+    {:token_field()}
+    <input type="hidden" name="id" value="{$row.id}">
+    <div class="layui-form-item">
+        <label class="layui-form-label layui-form-item-required">标题</label>
+        <div class="layui-input-inline">
+            <input type="text" name="row[title]" lay-verify="required" autocomplete="off" placeholder="请输入任务标题" class="layui-input" value="{$row.title}">
+        </div>
+    </div>
+    <div class="layui-form-item layui-form-text">
+        <label class="layui-form-label layui-form-item-required">说明</label>
+        <div class="layui-input-block">
+            <textarea name="row[description]" placeholder="请输入任务说明" class="layui-textarea">{$row.description}</textarea>
+        </div>
+    </div>
+        <div class="layui-form-item">
+        <label class="layui-form-label ">二维码</label>
+        <div class="layui-input-block">
+            <div class="layui-col-xs4">
+                <input type="text" name="row[pic]"  id="c-pic" value="{$row.pic}" class="layui-input">
+            </div>
+            <button type="button" class="layui-btn faupload" id="faupload-pic" data-multiple="false" data-input-id="c-pic" data-preview-id="p-pic" data-type="image" data-params='{"category":"qrcode"}'><i class="iconfont icon-upload-line"></i> 上传</button>
+            <ul class="layui-row list-inline plupload-preview" id="p-pic"></ul>
+        </div>
+    </div>
+    <div class="layui-form-item">
+        <label class="layui-form-label layui-form-item-required">上传图片数量</label>
+        <div class="layui-input-inline">
+            <input type="number" name="row[upload_count]" lay-verify="required|number" min="0" max="999" autocomplete="off" placeholder="请输入上传图片数量" class="layui-input" value="{$row.upload_count}">
+        </div>
+    </div>
+    <!-- <div class="layui-form-item">
+        <label class="layui-form-label">状态</label>
+        <div class="layui-input-block">
+            <input type="radio" name="row[status]" value="1" title="启用" {eq name="row.status" value="1"}checked{/eq}>
+            <input type="radio" name="row[status]" value="0" title="禁用" {eq name="row.status" value="0"}checked{/eq}>
+        </div>
+    </div> -->
+    <div class="layui-form-item layer-footer">
+        <div class="layui-input-block">
+            <button class="layui-btn disabled" lay-submit>立即提交</button>
+            <button type="reset" class="layui-btn layui-btn-primary">重置</button>
+        </div>
+    </div>
+</form>
+{/block}

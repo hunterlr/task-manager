@@ -1,0 +1,14 @@
+{extend name="index_layout"/}
+{block name="main"}
+<div class="layui-card">
+    <div class="layui-card-header">短视频任务列表</div>
+    <div class="layui-card-body">
+        <table class="layui-hide" id="currentTable" lay-filter="currentTable" 
+            data-auth-add="{:$auth->check('task.dsp.dsptask/add')}"
+            data-auth-edit="{:$auth->check('task.dsp.dsptask/edit')}"
+            data-auth-delete="{:$auth->check('task.dsp.dsptask/del')}"
+            data-auth-status="{:$auth->check('task.dsp.dsptask/state')}">
+        </table>
+    </div>
+</div>
+{/block}

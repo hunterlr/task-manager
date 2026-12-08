@@ -1,0 +1,15 @@
+location / { 
+   if (!-e $request_filename) {
+   		rewrite  ^(.*)$  /index.php?s=/$1  last;
+    }
+}
+
+    # 处理后端请求 - 访问/backend时重写到backend.php
+    location /backend {
+        try_files $uri $uri/ @backend;
+    }
+
+    # 后端重写规则
+    location @backend {
+        rewrite ^/backend(.*)$ /backend.php?s=$1 last;
+    }

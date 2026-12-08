@@ -1,0 +1,75 @@
+{extend name="index_layout" /}
+{block name="main"}
+<div class="panel panel-default">
+    <div class="panel-heading">
+        <h3 class="panel-title">审核任务 - {$row.title}</h3>
+    </div>
+    <div class="panel-body">
+        <div class="task-info">
+            <p><strong>领取用户：</strong>{$row.user.username}</p>
+            <p><strong>领取时间：</strong>{:date('Y-m-d H:i:s', $row.create_time)}</p>
+            <p><strong>上传图片：</strong>{$row.upload_count}张</p>
+            <p><strong>已通过：</strong><span id="passedCount">{$row.passed_count}</span></p>
+            <p><strong>未通过：</strong><span id="rejectedCount">{$row.rejected_count}</span></p>
+        </div>
+
+        <div class="image-gallery">
+            {volist name="row.content_list" id="img" key="i"}
+            <div class="image-item" data-index="{$i}" data-id="{$row.id}" data-status="{$img.status}" data-upload-time="{$img.upload_time}">
+                <img src="{$img.url}" alt="截图{$i+1}">
+            </div>
+            {/volist}
+        </div>
+
+    </div>
+</div>
+    <div class="layui-form-item layer-footer">
+        <div class="layui-input-block">
+            <button class="layui-btn" lay-submit disabled>立即提交</button>
+        </div>
+    </div>
+    <style>
+    .image-viewer-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.8);
+        z-index: 10000;
+    }
+    
+    .image-viewer {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: #fff;
+    }
+    
+    .image-viewer-content {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .image-viewer-img {
+        width: 100%;
+        height: calc(100% - 100px);
+        object-fit: contain;
+        background: #000;
+    }
+    
+    .image-viewer-buttons {
+        width: 100%;
+        height: 100px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 20px;
+    }
+</style>
+{/block}
